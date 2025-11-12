@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<title>Вчимо слова</title>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+  body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #ffb6c1, #ff69b4, #ff1493);
+    color: #000;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    text-align: justify;
+    width: 300px;
+  }
+  h2, p, select, button, input {
+    display: block;
+    margin: 10px auto;
+    text-align: center;
+  }
+  .card {
+    padding: 20px;
+    border: 1px solid black;
+    margin: 10px auto;
+    width: 200px;
+    cursor: pointer;
+    background: #fff;
+    border-radius: 10px;
+    text-align: center;
+  }
+  #modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left:50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    padding: 20px;
+    border: 2px solid black;
+    border-radius: 10px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Вчимо слова іноземною</h2>
+
+  <p>Обери рівень складності:</p>
+  <select id="difficulty">
+    <option value="easy">Легкий</option>
+    <option value="medium">Середній</option>
+    <option value="hard">Тяжкий</option>
+  </select>
+  <button id="startBtn">Почати</button>
+
+  <div class="card" id="word">_слово_</div>
+
+  <input type="text" id="input" placeholder="Переклад" />
+  <button id="checkBtn">Перевірити</button>
+
+  <p>Крок: <span id="step">0</span>/10</p>
+  <p>Правильних: <span id="correct">0</span></p>
+  <p>Неправильних: <span id="wrong">0</span></p>
+</div>
+
+<div id="modal">
+  <h3>Твій рівень знань</h3>
+  <p id="levelText"></p>
+  <button id="closeBtn">Готово</button>
+</div>
+
+<script>
+$(function() {
+  const allWords = {
+    easy: [
+      { en: "apple", ua: "яблуко" },
+      { en: "book", ua: "книга" },
+      { en: "water", ua: "вода" },
+      { en: "sun", ua: "сонце" },
+      { en: "dog", ua: "собака" }
+    ],
+    medium: [
+      { en: "house", ua: "будинок" },
+      { en: "flower", ua: "квітка" },
+      { en: "river", ua: "ріка" },
+      { en: "mountain", ua: "гора" },
+      { en: "tree", ua: "дерево" }
+    ],
+    hard: [
+      { en: "philosophy", ua: "філософія" },
+      { en: "environment", ua: "навколишнє" },
+      { en: "technology", ua: "технологія" },
+      { en: "architecture", ua: "архітектура" },
+      { en: "psychology", ua: "психологія" }
+    ]
+  };
+  let wordsLeft = [];
+  let steps = 0, corrects = 0, wrongs = 0;
+
+  $('#startBtn').click(function() {
+    const level = $('#difficulty').val();
+    wordsLeft = [...allWords[level]];
+    steps = corrects = wrongs = 0;
+    $('#step, #correct, #wrong').text(0);
+    showNextWord();
+  });
+  function showNextWord() {
+    if (wordsLeft.length == 0 || steps >= 10) {
+      alert("Все! Вивчили 10 слів або закінчилися слова!");
+      showLevel();
+      return;
+    }
+    const idx = Math.floor(Math.random() * wordsLeft.length);
+    const word = wordsLeft.splice(idx, 1)[0];
+    $('#word').text(word.en);
+    $('#input').val('');
+    $('#word').data('ua', word.ua);
+    steps++;
+    $('#step').text(steps);
+  }
+  $('#checkBtn').click(function() {
+    const answer = $('#input').val().trim().toLowerCase();
+    const correctUa = $('#word').data('ua').toLowerCase();
+    if (answer == correctUa) corrects++; else wrongs++;
+    $('#correct').text(corrects);
+    $('#wrong').text(wrongs);
+    showNextWord();
+  });
+  function showLevel() {
+    const ratio = corrects / steps;
+    let text = ratio >= 0.9 ? "Ти круто знаєш!" :
+               ratio >= 0.7 ? "Ти цілком молодець!" :
+                              "Потрібно трохи більше практики.";
+    $('#levelText').text(text);
+    $('#modal').show();
+  }
+  $('#closeBtn').click(() => $('#modal').hide());
+});
+</script>
+</body>
+</html>
